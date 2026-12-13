@@ -5,7 +5,7 @@ Team Members :
 1. Mohamed Reda Ghareeb Madyn
 2. Youssef Hamdy Ahmed Ammar
 3. Mohamed Saleh Ahmed Mileak
-4. Omer Emad Abdelhameed Hasseb
+4. Omer Emad Abdelhameed Hassab
 5. Youssef Mahmoud Eshak Elhalawany
 
 Task 2: Methodology and Project Planning
