@@ -350,6 +350,136 @@ END Process 3.0
 | **UC11** | Manage Policies & User Roles | Admin / Operations | Configure cancellation rules and RBAC access levels |
 | **UC12** | Generate Usage & Audit Reports | Admin / Operations | Produces utilization rates and cancellation history |
 
+#### Actor Classification
+| Category | Actor | Responsibility / Interest |
+|---|---|---|
+| **Primary** | **Employee / User** | Searches available rooms, books/modifies/cancels standard rooms, and receives alerts. |
+| **Primary** | **Executive User** | Inherits Employee permissions and additionally reserves restricted executive rooms. |
+| **Primary** | **Admin / Operations** | Manages rooms, equipment, usage policies, RBAC user roles, and usage/audit reports. |
+| **Supporting** | **Notification Service** | External Email / SMS / In-App alert gateway that dispatches messages and reports delivery status. |
+| **Offstage** | **Head of Admin / Ops (Sponsor)** | Has governance interest in 40% coordination time savings, compliance, and room utilization. |
+
+#### User Stories (Agile Backlog Format)
+1. **US-01 (Employee):** *As an* Employee, *I want to* search meeting rooms by date, time, capacity, and equipment *so that* I can find a suitable free room immediately.
+2. **US-02 (Employee):** *As an* Employee, *I want to* reserve a meeting room and get instant confirmation *so that* my meeting is protected from double-booking.
+3. **US-03 (Employee):** *As an* Employee, *I want to* receive alternative room suggestions if my chosen room fails validation *so that* I can quickly reschedule without phone calls.
+4. **US-04 (Employee):** *As an* Employee, *I want to* modify or cancel my booking online *so that* freed rooms immediately become available to others.
+5. **US-05 (Employee):** *As an* Employee, *I want to* receive automated Email/SMS/In-App confirmations and reminders *so that* I stay informed about my meeting status.
+6. **US-06 (Executive User):** *As an* Executive User, *I want to* book restricted executive boardrooms *so that* confidential leadership meetings stay secure.
+7. **US-07 (Admin / Ops):** *As an* Admin, *I want to* manage rooms, equipment inventories, cancellation policies, and RBAC roles *so that* room resources are accurately controlled.
+8. **US-08 (Admin / Ops):** *As an* Admin, *I want to* generate usage and audit reports *so that* I can track room utilization and eliminate manual ledgers.
+
+#### Detailed Use Case Descriptions
+
+##### UC1 — Login / Authenticate
+- **Primary Actor:** Employee / User, Executive User, Admin / Operations
+- **Preconditions:** User account exists and is active in `USERS` (`D1`).
+- **Main Success Scenario:**
+  1. User enters corporate email and password.
+  2. System verifies credentials against `D1`.
+  3. System creates an authenticated session and loads the user's RBAC `Role` and `Access_Level`.
+  4. User is redirected to the role-appropriate dashboard.
+- **Alternative / Failure Scenarios:**
+  - *2a. Invalid credentials:* System displays an error message and denies access.
+  - *2b. Inactive account:* System notifies user to contact Admin / Operations.
+- **Postconditions:** Authenticated session token and RBAC permissions are active.
+
+##### UC2 — Search & View Rooms
+- **Primary Actor:** Employee / User, Executive User
+- **Preconditions:** User is authenticated (UC1).
+- **Main Success Scenario:**
+  1. User enters date, start/end time, and optional capacity or equipment filters.
+  2. System queries `ROOMS` / `EQUIPMENT` (`D2`) and excludes overlapping confirmed bookings in `BOOKINGS` (`D3`).
+  3. System displays matching rooms with capacity, equipment list, access tier, and real-time availability status.
+- **Alternative / Failure Scenarios:**
+  - *2a. No rooms match filters:* System displays a "No rooms available" notice and suggests relaxing filters or trying another time slot.
+- **Postconditions:** User views accurate, real-time room availability.
+
+##### UC3 — Book Meeting Room *(Core Use Case)*
+- **Primary Actor:** Employee / User, Executive User
+- **Supporting Actor:** Notification Service (via UC8)
+- **Included Use Cases:** UC6 (Validate RBAC, Capacity & Conflicts), UC8 (Send Automated Notification)
+- **Extension Point:** `validation failed` → extends via UC7 (Suggest Alternative Room)
+- **Preconditions:** User is authenticated (UC1) and has selected a room, date, start/end time, attendee count, and required equipment.
+- **Main Success Scenario:**
+  1. User submits the booking request.
+  2. System executes **UC6** to verify: (a) RBAC authorization, (b) `attendee_count ≤ capacity`, (c) no overlapping confirmed booking in `D3`, and (d) required equipment availability.
+  3. All four checks pass; system saves the booking in `D3` with `status = "Confirmed"` and generates `booking_id`.
+  4. System invokes **UC8** to dispatch confirmation via Email / SMS / In-App alert and logs delivery status in `D4`.
+  5. System displays the booking confirmation and ID to the user.
+- **Alternative / Failure Scenarios:**
+  - *2a. Unauthorized access (RBAC fails):* System rejects the request (`R1`) and explains executive authorization is required.
+  - *2b. Capacity, time overlap, or equipment check fails:* System rejects the request (`R2`/`R3`/`R4`) and invokes **UC7** (`«extend»`) to suggest alternative rooms or time slots; user may select an alternative and return to Step 1.
+- **Postconditions:** On success, a conflict-free `Confirmed` booking exists in `D3` and notification is logged in `D4`.
+
+##### UC4 — Modify / Cancel Booking
+- **Primary Actor:** Employee / User, Executive User
+- **Supporting Actor:** Notification Service (via UC8)
+- **Included Use Cases:** UC6 (re-validation on modify), UC8 (notification dispatch)
+- **Preconditions:** User is authenticated and owns an existing `Confirmed` or `Modified` booking.
+- **Main Success Scenario (Modify):**
+  1. User opens an existing booking and updates date, time, attendee count, or room.
+  2. System executes **UC6** to re-validate the updated details.
+  3. System updates the record in `D3` with `status = "Modified"`.
+  4. System invokes **UC8** to send an update notification and confirms the change.
+- **Alternative Scenario (Cancel):**
+  - *1a. User selects Cancel:* System checks room cancellation policy, sets `status = "Cancelled"` in `D3` (immediately freeing the slot), and invokes **UC8** to notify the user.
+  - *2a. Modified slot fails UC6 validation:* System keeps the original booking unchanged and displays the rejection reason.
+- **Postconditions:** Booking record reflects the new state in `D3` and affected users are notified via `D4`.
+
+##### UC5 — Receive Notifications & UC8 — Send Automated Notification
+- **Actors:** Employee / User, Executive User (receive); Notification Service (supporting gateway)
+- **Preconditions:** A booking event (`Confirmation`, `Modification`, `Cancellation`, or `Reminder`) has been triggered.
+- **Main Success Scenario:**
+  1. System retrieves recipient contact details from `D1`.
+  2. System builds the message and dispatches it via Email / SMS / In-App Alert through the Notification Service.
+  3. Notification Service returns delivery status (`Delivered` / `Failed`).
+  4. System logs channel, event type, timestamp, and delivery status in `D4`.
+- **Alternative / Failure Scenarios:**
+  - *3a. Gateway failure:* System logs `delivery_status = "Failed"` in `D4`, queues a retry, and keeps the in-app alert visible.
+- **Postconditions:** Notification attempt is recorded in `D4` and delivered to the user.
+
+##### UC9 — Book Executive Room
+- **Primary Actor:** Executive User (inherits Employee / User)
+- **Included Use Cases:** UC6 (enforces `role ∈ {Executive, Admin}` for `is_executive = TRUE` rooms)
+- **Constraint:** `{RBAC Constraint: Executive or Admin role required}`
+- **Preconditions:** User is authenticated with `Executive` or `Admin` role.
+- **Main Success Scenario:** Follows the same validation, persistence, and notification flow as **UC3**, with mandatory RBAC verification against `ROLES.access_level` and `ROOMS.is_executive`.
+- **Alternative / Failure Scenarios:**
+  - *1a. Standard Employee attempts booking:* UC6 rejects immediately (`R1: Unauthorized Access`).
+- **Postconditions:** Restricted room booking is saved securely in `D3` and confirmed via UC8.
+
+##### UC10 — Manage Rooms & Equipment
+- **Primary Actor:** Admin / Operations
+- **Preconditions:** Admin is authenticated with `Admin` role.
+- **Main Success Scenario:**
+  1. Admin selects Add, Update, or Deactivate Room / Equipment.
+  2. Admin specifies room name, location, capacity, `is_executive` flag, and linked equipment quantities (`ROOM_EQUIPMENT`).
+  3. System validates and persists changes to `D2` and displays confirmation.
+- **Alternative / Failure Scenarios:**
+  - *3a. Room has upcoming confirmed bookings:* System warns Admin before deactivation so existing bookings are not orphaned.
+- **Postconditions:** Updated room and equipment inventory is immediately reflected in UC2 and UC3.
+
+##### UC11 — Manage Policies & User Roles (RBAC)
+- **Primary Actor:** Admin / Operations
+- **Preconditions:** Admin is authenticated with `Admin` role.
+- **Main Success Scenario:**
+  1. Admin updates cancellation notice hours, room usage policy notes, or assigns a user's `role_id` (`Employee` / `Executive` / `Admin`).
+  2. System persists updates to `ROLES`/`USERS` (`D1`) or `ROOMS` (`D2`).
+  3. System confirms that updated permissions apply on the user's next validated action.
+- **Postconditions:** Access levels and usage policies are updated across the system.
+
+##### UC12 — Generate Usage & Audit Reports
+- **Primary Actor:** Admin / Operations
+- **Preconditions:** Admin is authenticated with `Admin` role.
+- **Main Success Scenario:**
+  1. Admin selects report type (Utilization, Cancellation Audit, Peak Hours) and date range (plus optional department/room filter).
+  2. System aggregates `ROOMS` (`D2`) and `BOOKINGS` (`D3`) records.
+  3. System displays summary metrics (total bookings, utilization rate, cancellation count) with export option.
+- **Alternative / Failure Scenarios:**
+  - *2a. No records in selected date range:* System displays an empty-state notice suggesting a wider range.
+- **Postconditions:** Read-only report is presented to Admin; no data is modified.
+
 ### 2. Class Diagram
 ![UML Class Diagram — Meeting Room Booking System](diagrams/uml_class.png)
 
