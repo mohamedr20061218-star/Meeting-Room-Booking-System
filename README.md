@@ -46,12 +46,8 @@ Team Members :
 
 ![PERT Network Diagram (Activity on Node)](diagrams/pert_chart.png)
 
-*(Vector source: [diagrams/pert_chart.svg](diagrams/pert_chart.svg))*
-
 ### 6. Gantt Chart
 ![Gantt Chart — 9-Week Project Schedule](diagrams/gantt_chart.png)
-
-*(Vector source: [diagrams/gantt_chart.svg](diagrams/gantt_chart.svg))*
 
 ## Task 3: Requirements Gathering & System Report
 
@@ -134,12 +130,8 @@ Team Members :
 ### 1. Context Diagram (Level 0 DFD)
 ![Context Diagram — Level 0 DFD](diagrams/dfd_level0.png)
 
-*(Vector source: [diagrams/dfd_level0.svg](diagrams/dfd_level0.svg))*
-
 ### 2. Level 1 DFD
 ![Level 1 Data Flow Diagram](diagrams/dfd_level1.png)
-
-*(Vector source: [diagrams/dfd_level1.svg](diagrams/dfd_level1.svg))*
 
 ### 3. External Entities
 | Entity | Role |
@@ -188,18 +180,18 @@ Team Members :
 | Data Flow Name | Composition | Source → Destination |
 |---|---|---|
 | **Login Credentials** | `= Email + Password` | Employee / User → 1.0 |
-| **Auth Status** | `= [Authenticated | Invalid_Credentials] + User_ID + Role_Name + (Session_Token)` | 1.0 → Employee / User |
+| **Auth Status** | `= [Authenticated \| Invalid_Credentials] + User_ID + Role_Name + (Session_Token)` | 1.0 → Employee / User |
 | **Verified User & Role** | `= User_ID + Role_Name + Department_ID + Access_Level` | 1.0 → 2.0, 3.0 |
 | **User Role / Permission Updates** | `= User_ID + Role_Name + Access_Level` | Admin / Operations → 1.0 |
 | **Search / Availability Request** | `= Booking_Date + Start_Time + End_Time + (Min_Capacity) + ({Equipment_Item})` | Employee / User → 2.0 |
 | **Room List & Availability** | `= {Room_ID + Room_Name + Capacity + Equipment_List + Access_Level + Availability_Status}` | 2.0 → Employee / User |
 | **Booking / Modify / Cancel Request** | `= Action_Type + (Booking_ID) + User_ID + Room_ID + Booking_Date + Start_Time + End_Time + Attendee_Count + ({Required_Equipment})` | Employee / User → 3.0 |
-| **Booking Confirmation / Rejection** | `= [Confirmed | Rejected] + (Booking_ID) + (Rejection_Reason) + ({Suggested_Room_ID})` | 3.0 → Employee / User |
+| **Booking Confirmation / Rejection** | `= [Confirmed \| Rejected] + (Booking_ID) + (Rejection_Reason) + ({Suggested_Room_ID})` | 3.0 → Employee / User |
 | **Booking Event Details** | `= Event_Type + Booking_ID + User_ID + Room_ID + Booking_Date + Start_Time + End_Time` | 3.0 → 4.0 |
 | **Notification Dispatch** | `= Notification_ID + Recipient_Contact + Channel + Subject + Message_Body` | 4.0 → Notification Service |
-| **Delivery Status** | `= Notification_ID + [Delivered | Failed] + Delivery_Timestamp` | Notification Service → 4.0 |
+| **Delivery Status** | `= Notification_ID + [Delivered \| Failed] + Delivery_Timestamp` | Notification Service → 4.0 |
 | **Room, Equipment & Policy Data** | `= Room_ID + Room_Name + Capacity + Equipment_List + Access_Level + Policy_Notes` | Admin / Operations → 5.0 |
-| **Report Request** | `= Report_Type + Date_From + Date_To + (Department_ID | Room_ID)` | Admin / Operations → 6.0 |
+| **Report Request** | `= Report_Type + Date_From + Date_To + (Department_ID \| Room_ID)` | Admin / Operations → 6.0 |
 | **Usage & Audit Reports** | `= Report_ID + Generated_At + {Room_ID + Total_Bookings + Utilization_Rate + Cancellation_Count}` | 6.0 → Admin / Operations |
 
 #### B. Data Stores
@@ -305,8 +297,6 @@ END Process 3.0
 #### B. Decision Table
 ![Decision Table — Room Booking Validation](diagrams/decision_table.png)
 
-*(Vector source: [diagrams/decision_table.svg](diagrams/decision_table.svg))*
-
 | Conditions / Actions | R1 *(8)* | R2 *(4)* | R3 *(2)* | R4 *(1)* | R5 *(1)* |
 |---|:---:|:---:|:---:|:---:|:---:|
 | **C1:** User Authorized for Room (RBAC)? | N | Y | Y | Y | Y |
@@ -325,14 +315,10 @@ END Process 3.0
 #### C. Decision Tree
 ![Decision Tree — Room Booking Validation](diagrams/decision_tree.png)
 
-*(Vector source: [diagrams/decision_tree.svg](diagrams/decision_tree.svg))*
-
 ## Task 6: UML Modelling
 
 ### 1. Use Case Diagram
 ![UML Use Case Diagram — Meeting Room Booking System](diagrams/uml_use_case.png)
-
-*(Vector source: [diagrams/uml_use_case.svg](diagrams/uml_use_case.svg))*
 
 #### Use Case Summary
 | ID | Use Case | Primary Actor(s) | Key Relationships |
@@ -483,8 +469,6 @@ END Process 3.0
 ### 2. Class Diagram
 ![UML Class Diagram — Meeting Room Booking System](diagrams/uml_class.png)
 
-*(Vector source: [diagrams/uml_class.svg](diagrams/uml_class.svg))*
-
 #### Class Relationships
 | Relationship | Type | Multiplicity | Meaning |
 |---|---|---|---|
@@ -500,19 +484,13 @@ END Process 3.0
 ### 3. Sequence Diagram (Book Meeting Room — UC3)
 ![UML Sequence Diagram — Book Meeting Room](diagrams/uml_sequence.png)
 
-*(Vector source: [diagrams/uml_sequence.svg](diagrams/uml_sequence.svg))*
-
 ### 4. Activity Diagram (Room Booking Workflow)
 ![UML Activity Diagram — Room Booking Workflow](diagrams/uml_activity.png)
-
-*(Vector source: [diagrams/uml_activity.svg](diagrams/uml_activity.svg))*
 
 ## Task 7: ERD & Normalization
 
 ### 1. Entity-Relationship Diagram (3NF — Crow's Foot Notation)
 ![Entity-Relationship Diagram — 3NF Relational Schema](diagrams/erd_diagram.png)
-
-*(Vector source: [diagrams/erd_diagram.svg](diagrams/erd_diagram.svg))*
 
 #### Relationship & Cardinality Summary
 | Relationship | Cardinality | Foreign Key Location | Description |
@@ -529,8 +507,6 @@ END Process 3.0
 
 ### 2. Normalization Progression (UNF → 1NF → 2NF → 3NF)
 ![Database Normalization Progression — UNF to 3NF](diagrams/normalization_flow.png)
-
-*(Vector source: [diagrams/normalization_flow.svg](diagrams/normalization_flow.svg))*
 
 #### Step A: Unnormalized Form (UNF)
 Starting from a single flat manual booking sheet containing repeating groups:
