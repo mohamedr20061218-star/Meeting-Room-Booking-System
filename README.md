@@ -376,3 +376,90 @@ END Process 3.0
 ![UML Activity Diagram — Room Booking Workflow](diagrams/uml_activity.png)
 
 *(Vector source: [diagrams/uml_activity.svg](diagrams/uml_activity.svg))*
+
+## Task 7: ERD & Normalization
+
+### 1. Entity-Relationship Diagram (3NF — Crow's Foot Notation)
+![Entity-Relationship Diagram — 3NF Relational Schema](diagrams/erd_diagram.png)
+
+*(Vector source: [diagrams/erd_diagram.svg](diagrams/erd_diagram.svg))*
+
+#### Relationship & Cardinality Summary
+| Relationship | Cardinality | Foreign Key Location | Description |
+|---|---|---|---|
+| `DEPARTMENTS` — `USERS` | `1 : 0..*` | `USERS.department_id` | Each department contains zero or more users. |
+| `ROLES` — `USERS` | `1 : 0..*` | `USERS.role_id` | Each RBAC role is assigned to zero or more users. |
+| `USERS` — `BOOKINGS` | `1 : 0..*` | `BOOKINGS.user_id` | A user can submit zero or more room bookings. |
+| `ROOMS` — `BOOKINGS` | `1 : 0..*` | `BOOKINGS.room_id` | A room can appear in zero or more booking records. |
+| `BOOKINGS` — `NOTIFICATIONS` | `1 : 1..*` | `NOTIFICATIONS.booking_id` | Every booking event generates one or more alerts. |
+| `ROOMS` — `ROOM_EQUIPMENT` | `1 : 0..*` | `ROOM_EQUIPMENT.room_id` | Resolves M:N relationship between rooms and equipment. |
+| `EQUIPMENT` — `ROOM_EQUIPMENT` | `1 : 0..*` | `ROOM_EQUIPMENT.equipment_id` | Tracks installed quantity and availability per room. |
+
+---
+
+### 2. Normalization Progression (UNF → 1NF → 2NF → 3NF)
+![Database Normalization Progression — UNF to 3NF](diagrams/normalization_flow.png)
+
+*(Vector source: [diagrams/normalization_flow.svg](diagrams/normalization_flow.svg))*
+
+#### Step A: Unnormalized Form (UNF)
+Starting from a single flat manual booking sheet containing repeating groups:
+```text
+BOOKING_SHEET (
+  booking_id, booking_date, start_time, end_time, attendee_count, status, created_at,
+  user_id, full_name, email, password_hash, phone, is_active,
+  department_id, department_name,
+  role_id, role_name, access_level,
+  room_id, room_name, location, capacity, is_executive, cancellation_notice_hrs, policy_notes,
+  notification_id, channel, event_type, delivery_status, sent_at,
+  { equipment_id, equipment_name, category, quantity, is_available }  -- repeating group
+)
+```
+**Anomalies:** Repeating equipment group violates atomicity; user, department, role, and room details repeat on every booking row, causing insert, update, and delete anomalies.
+
+#### Step B: First Normal Form (1NF)
+- Eliminate the repeating equipment group so every attribute holds a single **atomic** value.
+- Assign a composite primary key `(booking_id, equipment_id)` to uniquely identify each flattened row.
+```text
+BOOKING_1NF ( PK(booking_id, equipment_id), booking_date, start_time, ...,
+              equipment_name, category, quantity, is_available )
+```
+**Remaining issue:** Partial dependencies exist (attributes depending on only part of the composite key):
+- `equipment_id → equipment_name, category`
+- `booking_id → booking_date, start_time, end_time, user_id, room_id, ...`
+
+#### Step C: Second Normal Form (2NF)
+- Remove all **partial dependencies** by splitting entities so every non-key attribute depends on the **whole** primary key:
+```text
+USERS_2NF      ( PK user_id, full_name, email, password_hash, phone, is_active,
+                 department_id, department_name, role_id, role_name, access_level )
+ROOMS          ( PK room_id, room_name, location, capacity, is_executive,
+                 cancellation_notice_hrs, policy_notes )
+EQUIPMENT      ( PK equipment_id, equipment_name, category )
+ROOM_EQUIPMENT ( PK(FK room_id, FK equipment_id), quantity, is_available )
+BOOKINGS       ( PK booking_id, FK user_id, FK room_id, booking_date, start_time,
+                 end_time, attendee_count, status, created_at )
+NOTIFICATIONS  ( PK notification_id, FK booking_id, channel, event_type,
+                 delivery_status, sent_at )
+```
+**Remaining issue:** Transitive dependencies still exist inside `USERS_2NF`:
+- `user_id → department_id → department_name`
+- `user_id → role_id → role_name, access_level`
+
+#### Step D: Third Normal Form (3NF)
+- Remove all **transitive dependencies** by extracting `DEPARTMENTS` and `ROLES` into separate relations:
+```text
+1. DEPARTMENTS    ( PK department_id, department_name [UQ] )
+2. ROLES          ( PK role_id, role_name [UQ], access_level )
+3. USERS          ( PK user_id, FK department_id, FK role_id, full_name,
+                    email [UQ], password_hash, phone, is_active )
+4. ROOMS          ( PK room_id, room_name, location, capacity, is_executive,
+                    cancellation_notice_hrs, policy_notes )
+5. EQUIPMENT      ( PK equipment_id, equipment_name [UQ], category )
+6. ROOM_EQUIPMENT ( PK(FK room_id, FK equipment_id), quantity, is_available )
+7. BOOKINGS       ( PK booking_id, FK user_id, FK room_id, booking_date,
+                    start_time, end_time, attendee_count, status, created_at )
+8. NOTIFICATIONS  ( PK notification_id, FK booking_id, channel, event_type,
+                    delivery_status, sent_at )
+```
+Every non-key attribute now depends solely on the key (**1NF**), the whole key (**2NF**), and nothing but the key (**3NF**).
