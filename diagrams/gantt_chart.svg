@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 680" width="1400" height="680" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <filter id="bar-shadow" x="-4%" y="-12%" width="108%" height="135%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.14"/>
+    </filter>
+    <linearGradient id="hdr-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="bar-p1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="bar-p2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="bar-p3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <marker id="dep-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 4 L 0 7 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="680" fill="#F8FAFC"/>
+  <rect x="20" y="20" width="1360" height="640" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+
+  <!-- Header -->
+  <path d="M 20 36 Q 20 20 36 20 L 1364 20 Q 1380 20 1380 36 L 1380 108 L 20 108 Z" fill="url(#hdr-grad)"/>
+  <text x="52" y="59" fill="#FFFFFF" font-size="24" font-weight="700" letter-spacing="-0.3">Gantt Chart — Project Schedule (9 Weeks)</text>
+  <text x="52" y="85" fill="#CBD5E1" font-size="14">Meeting Room Booking System (MRBS)  •  System Analysis &amp; Design  •  Thursday Group</text>
+
+  <!-- Summary KPI Pills -->
+  <g transform="translate(930, 40)">
+    <rect x="0" y="0" width="96" height="48" rx="10" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="48" y="22" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">9 Wks</text>
+    <text x="48" y="38" text-anchor="middle" fill="#CBD5E1" font-size="11">Total Span</text>
+
+    <rect x="108" y="0" width="96" height="48" rx="10" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="156" y="22" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">7 Tasks</text>
+    <text x="156" y="38" text-anchor="middle" fill="#CBD5E1" font-size="11">Deliverables</text>
+
+    <rect x="216" y="0" width="96" height="48" rx="10" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="264" y="22" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">3 Phases</text>
+    <text x="264" y="38" text-anchor="middle" fill="#CBD5E1" font-size="11">SDLC Plan</text>
+
+    <rect x="324" y="0" width="96" height="48" rx="10" fill="#DC2626" fill-opacity="0.24" stroke="#F87171" stroke-opacity="0.5"/>
+    <text x="372" y="22" text-anchor="middle" fill="#FEE2E2" font-size="16" font-weight="700">Week 9</text>
+    <text x="372" y="38" text-anchor="middle" fill="#FECACA" font-size="11">Milestone</text>
+  </g>
+
+  <!-- ========== TABLE HEADER ========== -->
+  <rect x="44" y="130" width="1312" height="52" rx="8" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="64" y="161" fill="#0F172A" font-size="13" font-weight="700">TASK NAME</text>
+  <text x="394" y="161" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">DUR.</text>
+  <text x="476" y="161" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">WEEKS</text>
+
+  <!-- Divider between task list & timeline -->
+  <line x1="530" y1="130" x2="530" y2="594" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Week Column Headers (9 weeks * 91px = 819px; 530..1349) -->
+  <g font-size="12.5" text-anchor="middle">
+    <text x="575.5" y="152" fill="#0F172A" font-weight="700">W1</text><text x="575.5" y="170" fill="#64748B" font-size="10.5">Oct 18</text>
+    <text x="666.5" y="152" fill="#0F172A" font-weight="700">W2</text><text x="666.5" y="170" fill="#64748B" font-size="10.5">Oct 25</text>
+    <text x="757.5" y="152" fill="#0F172A" font-weight="700">W3</text><text x="757.5" y="170" fill="#64748B" font-size="10.5">Nov 01</text>
+    <text x="848.5" y="152" fill="#0F172A" font-weight="700">W4</text><text x="848.5" y="170" fill="#64748B" font-size="10.5">Nov 08</text>
+    <text x="939.5" y="152" fill="#0F172A" font-weight="700">W5</text><text x="939.5" y="170" fill="#64748B" font-size="10.5">Nov 15</text>
+    <text x="1030.5" y="152" fill="#0F172A" font-weight="700">W6</text><text x="1030.5" y="170" fill="#64748B" font-size="10.5">Nov 22</text>
+    <text x="1121.5" y="152" fill="#0F172A" font-weight="700">W7</text><text x="1121.5" y="170" fill="#64748B" font-size="10.5">Nov 29</text>
+    <text x="1212.5" y="152" fill="#0F172A" font-weight="700">W8</text><text x="1212.5" y="170" fill="#64748B" font-size="10.5">Dec 06</text>
+    <text x="1303.5" y="152" fill="#0F172A" font-weight="700">W9</text><text x="1303.5" y="170" fill="#64748B" font-size="10.5">Dec 13</text>
+  </g>
+
+  <!-- Vertical Gridlines -->
+  <g stroke="#E2E8F0" stroke-width="1">
+    <line x1="621" y1="130" x2="621" y2="594"/>
+    <line x1="712" y1="130" x2="712" y2="594"/>
+    <line x1="803" y1="130" x2="803" y2="594"/>
+    <line x1="894" y1="130" x2="894" y2="594"/>
+    <line x1="985" y1="130" x2="985" y2="594"/>
+    <line x1="1076" y1="130" x2="1076" y2="594"/>
+    <line x1="1167" y1="130" x2="1167" y2="594"/>
+    <line x1="1258" y1="130" x2="1258" y2="594"/>
+    <line x1="1349" y1="130" x2="1349" y2="594"/>
+  </g>
+
+  <!-- ========== PHASE 1: PLANNING ========== -->
+  <rect x="44" y="186" width="1312" height="28" fill="#F8FAFC"/>
+  <text x="64" y="205" fill="#047857" font-size="11" font-weight="700" letter-spacing="0.8">PHASE 1 — PLANNING</text>
+  <line x1="44" y1="214" x2="1356" y2="214" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Row: T1 (y=214..262, cy=238) -->
+  <text x="64" y="243" fill="#0F172A" font-size="13" font-weight="600"><tspan fill="#059669" font-weight="700">T1</tspan>  System Request &amp; Feasibility Study</text>
+  <text x="394" y="243" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">1 wk</text>
+  <rect x="446" y="227" width="60" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="476" y="242" text-anchor="middle" fill="#065F46" font-size="11" font-weight="700">W1</text>
+  <rect x="535" y="224" width="79" height="28" rx="7" fill="url(#bar-p1)" filter="url(#bar-shadow)"/>
+  <text x="574.5" y="242" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">T1 (1w)</text>
+  <line x1="44" y1="262" x2="1356" y2="262" stroke="#F1F5F9" stroke-width="1"/>
+
+  <!-- Row: T2 (y=262..310, cy=286) -->
+  <text x="64" y="291" fill="#0F172A" font-size="13" font-weight="600"><tspan fill="#059669" font-weight="700">T2</tspan>  Methodology &amp; Project Planning</text>
+  <text x="394" y="291" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">1 wk</text>
+  <rect x="446" y="275" width="60" height="22" rx="11" fill="#D1FAE5"/>
+  <text x="476" y="290" text-anchor="middle" fill="#065F46" font-size="11" font-weight="700">W2</text>
+  <rect x="627" y="272" width="79" height="28" rx="7" fill="url(#bar-p1)" filter="url(#bar-shadow)"/>
+  <text x="666.5" y="290" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">T2 (1w)</text>
+  <line x1="44" y1="310" x2="1356" y2="310" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ========== PHASE 2: ANALYSIS ========== -->
+  <rect x="44" y="310" width="1312" height="28" fill="#F8FAFC"/>
+  <text x="64" y="329" fill="#1D4ED8" font-size="11" font-weight="700" letter-spacing="0.8">PHASE 2 — ANALYSIS</text>
+  <line x1="44" y1="338" x2="1356" y2="338" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Row: T3 (y=338..386, cy=362) -->
+  <text x="64" y="367" fill="#0F172A" font-size="13" font-weight="600"><tspan fill="#2563EB" font-weight="700">T3</tspan>  Requirements Gathering &amp; Report</text>
+  <text x="394" y="367" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">2 wks</text>
+  <rect x="444" y="351" width="64" height="22" rx="11" fill="#DBEAFE"/>
+  <text x="476" y="366" text-anchor="middle" fill="#1E40AF" font-size="11" font-weight="700">W3–W4</text>
+  <rect x="719" y="348" width="169" height="28" rx="7" fill="url(#bar-p2)" filter="url(#bar-shadow)"/>
+  <text x="803.5" y="366" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">T3 — Requirements (2w)</text>
+  <line x1="44" y1="386" x2="1356" y2="386" stroke="#F1F5F9" stroke-width="1"/>
+
+  <!-- Row: T4 (y=386..434, cy=410) -->
+  <text x="64" y="415" fill="#0F172A" font-size="13" font-weight="600"><tspan fill="#2563EB" font-weight="700">T4</tspan>  Data Flow Diagram (DFD)</text>
+  <text x="394" y="415" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">1 wk</text>
+  <rect x="446" y="399" width="60" height="22" rx="11" fill="#DBEAFE"/>
+  <text x="476" y="414" text-anchor="middle" fill="#1E40AF" font-size="11" font-weight="700">W5</text>
+  <rect x="900" y="396" width="79" height="28" rx="7" fill="url(#bar-p2)" filter="url(#bar-shadow)"/>
+  <text x="939.5" y="414" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">T4 (1w)</text>
+  <line x1="44" y1="434" x2="1356" y2="434" stroke="#F1F5F9" stroke-width="1"/>
+
+  <!-- Row: T5 (y=434..482, cy=458) -->
+  <text x="64" y="463" fill="#0F172A" font-size="13" font-weight="600"><tspan fill="#2563EB" font-weight="700">T5</tspan>  Data Dict., Spec &amp; Process Logic</text>
+  <text x="394" y="463" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">1 wk</text>
+  <rect x="446" y="447" width="60" height="22" rx="11" fill="#DBEAFE"/>
+  <text x="476" y="462" text-anchor="middle" fill="#1E40AF" font-size="11" font-weight="700">W6</text>
+  <rect x="991" y="444" width="79" height="28" rx="7" fill="url(#bar-p2)" filter="url(#bar-shadow)"/>
+  <text x="1030.5" y="462" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">T5 (1w)</text>
+  <line x1="44" y1="482" x2="1356" y2="482" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ========== PHASE 3: DESIGN & MODELING ========== -->
+  <rect x="44" y="482" width="1312" height="28" fill="#F8FAFC"/>
+  <text x="64" y="501" fill="#4338CA" font-size="11" font-weight="700" letter-spacing="0.8">PHASE 3 — DESIGN &amp; MODELING</text>
+  <line x1="44" y1="510" x2="1356" y2="510" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Row: T6 (y=510..552, cy=531) -->
+  <text x="64" y="536" fill="#0F172A" font-size="13" font-weight="600"><tspan fill="#4F46E5" font-weight="700">T6</tspan>  UML Modelling</text>
+  <text x="394" y="536" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">2 wks</text>
+  <rect x="444" y="520" width="64" height="22" rx="11" fill="#E0E7FF"/>
+  <text x="476" y="535" text-anchor="middle" fill="#3730A3" font-size="11" font-weight="700">W7–W8</text>
+  <rect x="1082" y="517" width="170" height="28" rx="7" fill="url(#bar-p3)" filter="url(#bar-shadow)"/>
+  <text x="1167" y="535" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">T6 — UML Diagrams (2w)</text>
+  <line x1="44" y1="552" x2="1356" y2="552" stroke="#F1F5F9" stroke-width="1"/>
+
+  <!-- Row: T7 (y=552..594, cy=573) -->
+  <text x="64" y="578" fill="#0F172A" font-size="13" font-weight="600"><tspan fill="#4F46E5" font-weight="700">T7</tspan>  ERD &amp; Normalization (1NF–3NF)</text>
+  <text x="394" y="578" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="600">1 wk</text>
+  <rect x="446" y="562" width="60" height="22" rx="11" fill="#E0E7FF"/>
+  <text x="476" y="577" text-anchor="middle" fill="#3730A3" font-size="11" font-weight="700">W9</text>
+  <rect x="1264" y="559" width="67" height="28" rx="7" fill="url(#bar-p3)" filter="url(#bar-shadow)"/>
+  <text x="1297.5" y="577" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">T7 (1w)</text>
+
+  <!-- Completion Milestone Diamond -->
+  <polygon points="1349,563 1359,573 1349,583 1339,573" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <!-- Bottom border of table -->
+  <line x1="44" y1="594" x2="1356" y2="594" stroke="#CBD5E1" stroke-width="1.2"/>
+
+  <!-- ========== DEPENDENCY CONNECTORS ========== -->
+  <g fill="none" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#dep-arrow)">
+    <path d="M 614 238 L 620.5 238 L 620.5 286 L 625.5 286"/>
+    <path d="M 706 286 L 712.5 286 L 712.5 362 L 717.5 362"/>
+    <path d="M 888 362 L 894 362 L 894 410 L 898.5 410"/>
+    <path d="M 979 410 L 985 410 L 985 458 L 989.5 458"/>
+    <path d="M 1070 458 L 1076 458 L 1076 531 L 1080.5 531"/>
+    <path d="M 1252 531 L 1258 531 L 1258 573 L 1262.5 573"/>
+  </g>
+
+  <!-- ========== LEGEND ========== -->
+  <rect x="44" y="608" width="1312" height="36" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <g transform="translate(68, 631)" font-size="12" font-weight="600" fill="#334155">
+    <rect x="0" y="-11" width="22" height="12" rx="3" fill="url(#bar-p1)"/>
+    <text x="30" y="0">Phase 1: Planning (T1–T2)</text>
+
+    <rect x="218" y="-11" width="22" height="12" rx="3" fill="url(#bar-p2)"/>
+    <text x="248" y="0">Phase 2: Analysis (T3–T5)</text>
+
+    <rect x="434" y="-11" width="22" height="12" rx="3" fill="url(#bar-p3)"/>
+    <text x="464" y="0">Phase 3: Design &amp; Modeling (T6–T7)</text>
+
+    <polygon points="722,-11 729,-5 722,1 715,-5" fill="#DC2626"/>
+    <text x="738" y="0">Final Milestone (End of Week 9)</text>
+
+    <line x1="974" y1="-5" x2="1002" y2="-5" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#dep-arrow)"/>
+    <text x="1012" y="0">Finish-to-Start Dependency</text>
+  </g>
+</svg>
