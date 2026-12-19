@@ -177,3 +177,202 @@ Team Members :
 | **Admin / Operations** | Room, Equipment & Policy Data | Management Confirmation | 5.0 |
 | **Admin / Operations** | Report Request | Usage & Audit Reports | 6.0 |
 | **Notification Service** | Delivery Status | Notification Dispatch | 4.0 |
+
+## Task 5: Data Dictionary, Process Specification & Process Logic
+
+### 1. Data Dictionary
+
+> **Algebraic Notation:** `=` consists of &nbsp;|&nbsp; `+` and &nbsp;|&nbsp; `[ A | B ]` either/or &nbsp;|&nbsp; `{ }` repetition &nbsp;|&nbsp; `( )` optional
+
+#### A. Data Flows
+| Data Flow Name | Composition | Source → Destination |
+|---|---|---|
+| **Login Credentials** | `= Email + Password` | Employee / User → 1.0 |
+| **Auth Status** | `= [Authenticated | Invalid_Credentials] + User_ID + Role_Name + (Session_Token)` | 1.0 → Employee / User |
+| **Verified User & Role** | `= User_ID + Role_Name + Department_ID + Access_Level` | 1.0 → 2.0, 3.0 |
+| **User Role / Permission Updates** | `= User_ID + Role_Name + Access_Level` | Admin / Operations → 1.0 |
+| **Search / Availability Request** | `= Booking_Date + Start_Time + End_Time + (Min_Capacity) + ({Equipment_Item})` | Employee / User → 2.0 |
+| **Room List & Availability** | `= {Room_ID + Room_Name + Capacity + Equipment_List + Access_Level + Availability_Status}` | 2.0 → Employee / User |
+| **Booking / Modify / Cancel Request** | `= Action_Type + (Booking_ID) + User_ID + Room_ID + Booking_Date + Start_Time + End_Time + Attendee_Count + ({Required_Equipment})` | Employee / User → 3.0 |
+| **Booking Confirmation / Rejection** | `= [Confirmed | Rejected] + (Booking_ID) + (Rejection_Reason) + ({Suggested_Room_ID})` | 3.0 → Employee / User |
+| **Booking Event Details** | `= Event_Type + Booking_ID + User_ID + Room_ID + Booking_Date + Start_Time + End_Time` | 3.0 → 4.0 |
+| **Notification Dispatch** | `= Notification_ID + Recipient_Contact + Channel + Subject + Message_Body` | 4.0 → Notification Service |
+| **Delivery Status** | `= Notification_ID + [Delivered | Failed] + Delivery_Timestamp` | Notification Service → 4.0 |
+| **Room, Equipment & Policy Data** | `= Room_ID + Room_Name + Capacity + Equipment_List + Access_Level + Policy_Notes` | Admin / Operations → 5.0 |
+| **Report Request** | `= Report_Type + Date_From + Date_To + (Department_ID | Room_ID)` | Admin / Operations → 6.0 |
+| **Usage & Audit Reports** | `= Report_ID + Generated_At + {Room_ID + Total_Bookings + Utilization_Rate + Cancellation_Count}` | 6.0 → Admin / Operations |
+
+#### B. Data Stores
+| Store ID | Data Store Name | Primary Structure |
+|---|---|---|
+| **D1** | Users & Roles | `= {User_ID + Full_Name + Email + Password_Hash + Phone + Department + Role_Name + Access_Level + Is_Active}` |
+| **D2** | Rooms & Equipment | `= {Room_ID + Room_Name + Location + Capacity + Equipment_List + Access_Level + Is_Executive + Cancellation_Notice_Hrs}` |
+| **D3** | Bookings | `= {Booking_ID + User_ID + Room_ID + Booking_Date + Start_Time + End_Time + Attendee_Count + Required_Equipment + Status + Created_At}` |
+| **D4** | Notifications Log | `= {Notification_ID + Booking_ID + User_ID + Channel + Event_Type + Delivery_Status + Sent_At}` |
+
+#### C. Data Elements Dictionary
+| Element Name | Data Type | Format / Length | Constraints | Description | Example |
+|---|---|---|---|---|---|
+| `User_ID` | Integer | 6 digits | PK, Not Null, Unique | Unique staff identifier | `104218` |
+| `Full_Name` | String | Max 100 chars | Not Null | Employee's full name | `Omer Emad` |
+| `Email` | String | Max 120 chars | Not Null, Unique | Corporate login & email address | `omer@company.com` |
+| `Password_Hash` | String | 60–255 chars | Not Null | Encrypted password digest | `$2b$12$...` |
+| `Role_Name` | Enum | Max 20 chars | `Employee` \| `Executive` \| `Admin` | RBAC user role | `Employee` |
+| `Access_Level` | Integer | 1–3 | `1`=Standard, `2`=Executive, `3`=Admin | Authorization tier for restricted rooms | `2` |
+| `Room_ID` | String | 5 chars | PK, Not Null, Unique | Unique meeting room code | `MR-03` |
+| `Room_Name` | String | Max 80 chars | Not Null | Descriptive room title | `Boardroom A` |
+| `Capacity` | Integer | 1–200 | Not Null, `> 0` | Maximum allowed attendees | `20` |
+| `Equipment_List` | String | Text / CSV | Optional | Installed room hardware | `Projector, Mic, TV` |
+| `Is_Executive` | Boolean | 1 bit | Default `FALSE` | Restricts room to authorized roles | `TRUE` |
+| `Booking_ID` | Integer | 8 digits | PK, Not Null, Unique | Unique reservation identifier | `20260415` |
+| `Booking_Date` | Date | `YYYY-MM-DD` | Not Null, `≥ Today` | Scheduled meeting date | `2026-12-20` |
+| `Start_Time` | Time | `HH:MM` (24h) | Not Null | Meeting start time | `10:00` |
+| `End_Time` | Time | `HH:MM` (24h) | Not Null, `> Start_Time` | Meeting end time | `11:30` |
+| `Attendee_Count` | Integer | 1–200 | Not Null, `≤ Capacity` | Expected number of participants | `12` |
+| `Status` | Enum | Max 15 chars | `Confirmed` \| `Modified` \| `Cancelled` | Current booking lifecycle state | `Confirmed` |
+| `Notification_ID` | Integer | 10 digits | PK, Not Null, Unique | Unique alert log identifier | `90001245` |
+| `Channel` | Enum | Max 10 chars | `Email` \| `SMS` \| `Alert` | Delivery channel for notification | `Email` |
+| `Delivery_Status` | Enum | Max 12 chars | `Pending` \| `Delivered` \| `Failed` | Gateway delivery confirmation | `Delivered` |
+
+---
+
+### 2. Process Specification
+
+| ID | Process Name | Inputs | Outputs | Data Stores | Summary Specification |
+|---|---|---|---|---|---|
+| **1.0** | Authenticate & Authorize | Login Credentials; User Role / Permission Updates | Auth Status; Role Update Confirmation; Verified User & Role | D1 (R/W) | Verifies email/password against `D1`, issues session token with RBAC role, and allows admins to update staff roles and room access tiers. |
+| **2.0** | Search & View Rooms | Search / Availability Request; Verified User & Role | Room List & Availability | D2 (R), D3 (R) | Queries rooms matching optional capacity/equipment filters, excludes overlapping confirmed bookings in `D3`, and tags restricted executive rooms based on role. |
+| **3.0** | Manage Booking & Prevent Conflict | Booking / Modify / Cancel Request; Verified User & Role | Booking Confirmation / Rejection; Booking Event Details | D2 (R), D3 (R/W) | Validates RBAC access, capacity, time-slot overlap, and equipment availability before creating, updating, or cancelling a record in `D3`, then triggers `4.0`. |
+| **4.0** | Send Automated Notifications | Booking Event Details; Delivery Status | Notification Dispatch; In-App Alerts | D1 (R), D4 (R/W) | Retrieves recipient contact details from `D1`, sends confirmation/modification/cancellation/reminder via the notification gateway, pushes in-app alerts, and logs status in `D4`. |
+| **5.0** | Manage Rooms & Usage Policies | Room, Equipment & Policy Data | Management Confirmation | D2 (W) | Adds, edits, or deactivates meeting rooms, updates equipment inventories, and configures executive restrictions and cancellation notice policies. |
+| **6.0** | Generate Usage & Audit Reports | Report Request | Usage & Audit Reports | D2 (R), D3 (R) | Aggregates booking history and room records over the requested date range to compute utilization rates, peak hours, and cancellation counts. |
+
+---
+
+### 3. Process Logic (Process 3.0 — Manage Booking & Prevent Conflict)
+
+#### A. Structured English
+```text
+BEGIN Process 3.0 (Manage_Booking_Request)
+  READ Booking_Request (Action_Type, User_ID, Room_ID, Booking_Date,
+                        Start_Time, End_Time, Attendee_Count, Required_Equipment)
+  FETCH User_Role and Access_Level FROM D1 (Verified User & Role)
+  FETCH Room_Record (Capacity, Equipment_List, Is_Executive) FROM D2
+
+  IF Action_Type = "CANCEL" THEN
+      UPDATE Booking Status = "Cancelled" IN D3
+      SEND Event ("Cancellation") TO Process 4.0
+      RETURN "Booking Cancelled Successfully"
+  END IF
+
+  -- Validation Step 1: Authorization (RBAC)
+  IF Room_Record.Is_Executive = TRUE AND User_Role NOT IN ("Executive", "Admin") THEN
+      RETURN "Rejected: Unauthorized Access to Executive Room"
+
+  -- Validation Step 2: Room Capacity
+  ELSE IF Attendee_Count > Room_Record.Capacity THEN
+      FIND Alternative_Rooms IN D2 WHERE Capacity >= Attendee_Count AND Slot is FREE
+      RETURN "Rejected: Exceeds Room Capacity" + Alternative_Rooms
+
+  -- Validation Step 3: Conflict / Overbooking Check
+  ELSE IF EXISTS Booking IN D3 WHERE Room_ID = Request.Room_ID
+                                 AND Booking_Date = Request.Booking_Date
+                                 AND Status <> "Cancelled"
+                                 AND Start_Time < Request.End_Time
+                                 AND End_Time > Request.Start_Time THEN
+      FIND Alternative_Rooms_Or_Slots IN D2, D3
+      RETURN "Rejected: Time Slot Conflict" + Alternative_Rooms_Or_Slots
+
+  -- Validation Step 4: Equipment Availability
+  ELSE IF Required_Equipment IS NOT SUBSET OF Room_Record.Equipment_List THEN
+      FIND Equipped_Available_Rooms IN D2, D3
+      RETURN "Rejected: Required Equipment Unavailable" + Equipped_Available_Rooms
+
+  -- All Checks Passed: Save & Notify
+  ELSE
+      IF Action_Type = "NEW" THEN
+          INSERT Booking (Status = "Confirmed") INTO D3
+          SEND Event ("Confirmation") TO Process 4.0
+      ELSE IF Action_Type = "MODIFY" THEN
+          UPDATE Booking (Status = "Modified") IN D3
+          SEND Event ("Modification") TO Process 4.0
+      END IF
+      RETURN "Confirmed" + Booking_ID
+  END IF
+END Process 3.0
+```
+
+#### B. Decision Table
+![Decision Table — Room Booking Validation](diagrams/decision_table.png)
+
+*(Vector source: [diagrams/decision_table.svg](diagrams/decision_table.svg))*
+
+| Conditions / Actions | R1 *(8)* | R2 *(4)* | R3 *(2)* | R4 *(1)* | R5 *(1)* |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **C1:** User Authorized for Room (RBAC)? | N | Y | Y | Y | Y |
+| **C2:** Attendees ≤ Room Capacity? | — | N | Y | Y | Y |
+| **C3:** Time Slot Available (No Overlap)? | — | — | N | Y | Y |
+| **C4:** Required Equipment Available? | — | — | — | N | Y |
+| **A1:** Confirm & Save Booking in `D3` | | | | | **X** |
+| **A2:** Reject — Unauthorized Room Access | **X** | | | | |
+| **A3:** Reject — Exceeds Room Capacity | | **X** | | | |
+| **A4:** Reject — Time Slot Conflict | | | **X** | | |
+| **A5:** Reject — Equipment Unavailable | | | | **X** | |
+| **A6:** Suggest Alternative / Send Notification | | Alt. | Alt. | Alt. | Notify |
+
+*Completeness check: `8 + 4 + 2 + 1 + 1 = 16` (`2⁴` total combinations covered with zero contradictions).*
+
+#### C. Decision Tree
+![Decision Tree — Room Booking Validation](diagrams/decision_tree.png)
+
+*(Vector source: [diagrams/decision_tree.svg](diagrams/decision_tree.svg))*
+
+## Task 6: UML Modelling
+
+### 1. Use Case Diagram
+![UML Use Case Diagram — Meeting Room Booking System](diagrams/uml_use_case.png)
+
+*(Vector source: [diagrams/uml_use_case.svg](diagrams/uml_use_case.svg))*
+
+#### Use Case Summary
+| ID | Use Case | Primary Actor(s) | Key Relationships |
+|---|---|---|---|
+| **UC1** | Login / Authenticate | Employee, Executive, Admin | Authenticates user and loads RBAC permissions |
+| **UC2** | Search & View Rooms | Employee, Executive | Displays specs, equipment, and real-time availability |
+| **UC3** | Book Meeting Room | Employee, Executive | `«include»` UC6, UC8 &nbsp;|&nbsp; `«extend»` UC7 |
+| **UC4** | Modify / Cancel Booking | Employee, Executive | `«include»` UC6, UC8 |
+| **UC5** | Receive Notifications | Employee, Executive | Receives confirmations, updates, cancellations, and reminders |
+| **UC6** | Validate RBAC, Capacity & Conflicts | System (included) | Enforces all 4 validation rules from Task 5 |
+| **UC7** | Suggest Alternative Room | System (extension) | Triggered when capacity, overlap, or equipment checks fail |
+| **UC8** | Send Automated Notification | System / Notification Service | Dispatches alerts via Email / SMS / In-App gateway |
+| **UC9** | Book Executive Room | Executive User | `«include»` UC6 (requires Executive/Admin RBAC role) |
+| **UC10** | Manage Rooms & Equipment | Admin / Operations | Add, edit, or deactivate rooms and equipment items |
+| **UC11** | Manage Policies & User Roles | Admin / Operations | Configure cancellation rules and RBAC access levels |
+| **UC12** | Generate Usage & Audit Reports | Admin / Operations | Produces utilization rates and cancellation history |
+
+### 2. Class Diagram
+![UML Class Diagram — Meeting Room Booking System](diagrams/uml_class.png)
+
+*(Vector source: [diagrams/uml_class.svg](diagrams/uml_class.svg))*
+
+#### Class Relationships
+| Relationship | Type | Multiplicity | Meaning |
+|---|---|---|---|
+| `Admin` → `User` | Inheritance | — | Admin inherits core user attributes and operations |
+| `User` — `Booking` | Association | `1` to `0..*` | One user can make zero or many bookings |
+| `Booking` — `Room` | Association | `0..*` to `1` | Each booking reserves exactly one meeting room |
+| `Room` ◆— `Equipment` | Composition | `1` to `0..*` | A room owns zero or more equipment items |
+| `Booking` — `Notification` | Association | `1` to `1..*` | Every booking event triggers one or more notifications |
+| `Admin` — `Report` | Association | `1` to `0..*` | Admins generate zero or many usage/audit reports |
+| `Report` ..> `Booking` | Dependency | — | Reports aggregate booking records and utilization |
+| `Admin` ..> `Room` | Dependency | — | Admins manage room details and usage policies |
+
+### 3. Sequence Diagram (Book Meeting Room — UC3)
+![UML Sequence Diagram — Book Meeting Room](diagrams/uml_sequence.png)
+
+*(Vector source: [diagrams/uml_sequence.svg](diagrams/uml_sequence.svg))*
+
+### 4. Activity Diagram (Room Booking Workflow)
+![UML Activity Diagram — Room Booking Workflow](diagrams/uml_activity.png)
+
+*(Vector source: [diagrams/uml_activity.svg](diagrams/uml_activity.svg))*
